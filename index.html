@@ -1389,7 +1389,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <span class="text-[.66rem] text-steel2">Todas las solicitudes se dirigen a abraham@johnsoncastillo.com.</span>
         <button class="btn solid" type="submit">Enviar solicitud</button>
       </div>
-      <p id="f-ok" class="sm:col-span-2 text-ice text-sm" hidden>Recibido. Un directivo responderá en un plazo de dos días hábiles.</p>
+      <p id="f-ok" class="sm:col-span-2 text-ice text-sm leading-relaxed" role="status" hidden>Su mensaje está listo en su correo: pulse <b>Enviar</b> allí para que llegue. Un directivo responderá en un plazo de dos días hábiles.<br>¿No se abrió? <a id="f-link" href="mailto:abraham@johnsoncastillo.com" style="text-decoration:underline">Ábralo aquí</a> o escriba a <span class="select-all">abraham@johnsoncastillo.com</span>.</p>
     </form>
   </div>
 </div>
@@ -1598,7 +1598,18 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(e){var a=e.target.closest('a[href^="http"]');if(!a)return;if(e.target.closest('.kg-item'))return;
     e.preventDefault();var href=a.getAttribute('href');var w=null;try{w=window.open(href,'_blank')}catch(err){}
     if(w){try{w.opener=null}catch(err){}}else{try{window.top.location.href=href}catch(err){window.location.href=href}}},false);
-  document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();document.getElementById('f-ok').hidden=false});
+  document.getElementById('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=function(id){return document.getElementById(id).value.trim()};
+    var lines=['Nombre: '+v('f-name'),'Correo: '+v('f-email')];
+    if(v('f-org'))lines.push('Organización: '+v('f-org'));
+    lines.push('Interés: '+v('f-int'));
+    if(v('f-msg'))lines.push('',v('f-msg').replace(/\r?\n/g,'\r\n'));
+    var link=document.getElementById('f-link');
+    link.href='mailto:'+v('f-to')+'?subject='+encodeURIComponent('Solicitud de acceso privado · '+v('f-int'))+'&body='+encodeURIComponent(lines.join('\r\n'));
+    document.getElementById('f-ok').hidden=false;
+    link.click();
+  });
 })();
 </script>
 
